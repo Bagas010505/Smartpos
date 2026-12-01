@@ -29,3 +29,10 @@
     AND harga >= ?
     AND harga <= ?
   ORDER BY nama_produk ASC;
+
+  ![gambar](Screenshot/SS1.png)
+![gambar](Screenshot/SS2.png)
+![gambar](Screenshot/SS3.png)
+![gambar](Screenshot/SS4.png)
+
+
