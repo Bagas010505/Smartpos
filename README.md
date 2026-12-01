@@ -30,9 +30,14 @@
     AND harga <= ?
   ORDER BY nama_produk ASC;
 
-  ![gambar](Screenshot/SS1.png)
+Hasil dokumentasi websitenya
+# Dashboard
+![gambar](Screenshot/SS1.png)
+# Data Produk
 ![gambar](Screenshot/SS2.png)
+# Transaksi
 ![gambar](Screenshot/SS3.png)
+# Riwayat Transaksi
 ![gambar](Screenshot/SS4.png)
 
 
