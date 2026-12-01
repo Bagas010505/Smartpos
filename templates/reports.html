@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Laporan Penjualan | SmartPOS{% endblock %}
+{% block page_name %}Laporan Penjualan{% endblock %}
+
+{% block content %}
+<div class="page-heading no-print">
+  <div>
+    <div class="eyebrow">Analisis Toko</div>
+    <h1>Laporan Penjualan</h1>
+    <p>Ringkasan pendapatan per tanggal, 5 produk terlaris, dan performa per kategori.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>Cetak Laporan
+    </button>
+    <a class="btn btn-primary" href="{{ url_for('export_excel') }}">
+      <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+    </a>
+  </div>
+</div>
+
+<form method="get" class="filter-form no-print">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label">Dari Tanggal</label>
+      <input type="date" name="dari" value="{{ dari }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Sampai Tanggal</label>
+      <input type="date" name="sampai" value="{{ sampai }}" class="form-control">
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Terapkan Periode</button>
+      <a href="{{ url_for('laporan') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">Transaksi Selesai</div>
+      <div class="metric-value">{{ ringkasan['total_transaksi'] }}</div>
+      <div class="metric-note">Periode terpilih</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">Subtotal Kotor</div>
+      <div class="metric-value">{{ ringkasan['total_subtotal'] | rupiah }}</div>
+      <div class="metric-note">Sebelum potongan diskon</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">Total Diskon</div>
+      <div class="metric-value text-danger">{{ ringkasan['total_diskon'] | rupiah }}</div>
+      <div class="metric-note">Potongan diberikan</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">Pendapatan Bersih</div>
+      <div class="metric-value text-success">{{ ringkasan['total_pendapatan'] | rupiah }}</div>
+      <div class="metric-note">Omzet setelah diskon</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mb-3">
+  <div class="panel-head">
+    <div>
+      <h5>Pendapatan per Tanggal</h5>
+      <p>30 tanggal transaksi terakhir (berstatus Selesai)</p>
+    </div>
+  </div>
+  {% if harian %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th class="text-center">Jumlah Transaksi</th>
+          <th class="text-end">Total Diskon</th>
+          <th class="text-end">Pendapatan Bersih</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in harian %}
+        <tr>
+          <td class="fw-semibold">{{ d['tanggal_trx'] }}</td>
+          <td class="text-center">{{ d['jumlah_transaksi'] }}</td>
+          <td class="text-end">{{ d['total_diskon'] | rupiah }}</td>
+          <td class="text-end fw-bold text-success">{{ d['pendapatan'] | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-calendar-x"></i>
+    <strong>Belum ada data penjualan pada periode ini</strong>
+    <span>Coba kosongkan filter tanggal atau buat transaksi baru.</span>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h5>Lima Produk Terlaris</h5>
+          <p>Berdasarkan total unit terjual</p>
+        </div>
+      </div>
+      {% if produk_terlaris %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Produk</th>
+              <th class="text-end">Qty</th>
+              <th class="text-end">Omzet</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in produk_terlaris %}
+            <tr>
+              <td><span class="code-tag">#{{ loop.index }}</span></td>
+              <td class="fw-semibold">{{ p['nama_produk'] }}</td>
+              <td class="text-end">{{ p['total_terjual'] }} unit</td>
+              <td class="text-end">{{ p['total_omzet'] | rupiah }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-box"></i>
+        <strong>Belum ada produk terjual</strong>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h5>Rekap Penjualan per Kategori</h5>
+          <p>Agregasi menggunakan INNER JOIN &amp; GROUP BY</p>
+        </div>
+      </div>
+      {% if rekap_kategori %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th class="text-end">Unit Terjual</th>
+              <th class="text-end">Total Omzet</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for k in rekap_kategori %}
+            <tr>
+              <td class="fw-semibold">{{ k['kategori'] }}</td>
+              <td class="text-end">{{ k['total_terjual'] }} unit</td>
+              <td class="text-end fw-semibold">{{ k['total_omzet'] | rupiah }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-tags"></i>
+        <strong>Belum ada data kategori</strong>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

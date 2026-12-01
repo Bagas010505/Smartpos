@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SmartPOS{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">Ringkasan Toko</div>
+    <h1>Dashboard {{ toko.nama_toko }}</h1>
+    <p>Pantau penjualan hari ini, tren pendapatan, dan ketersediaan stok.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('laporan') }}">
+      <i class="bi bi-bar-chart-line me-1"></i>Lihat Laporan
+    </a>
+    <a class="btn btn-primary" href="{{ url_for('kasir') }}">
+      <i class="bi bi-plus-lg me-1"></i>Transaksi Baru
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon icon-teal"><i class="bi bi-cash-stack"></i></div>
+      <div class="metric-label">Pendapatan Hari Ini</div>
+      <div class="metric-value">{{ hari_ini_stats['total_pendapatan'] | rupiah }}</div>
+      <div class="metric-note">{{ hari_ini_stats['total_transaksi'] }} transaksi selesai hari ini</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon icon-emerald"><i class="bi bi-wallet2"></i></div>
+      <div class="metric-label">Total Pendapatan Bersih</div>
+      <div class="metric-value">{{ total_stats['total_pendapatan'] | rupiah }}</div>
+      <div class="metric-note">Dari {{ total_stats['total_transaksi'] }} transaksi selesai</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon icon-blue"><i class="bi bi-box-seam"></i></div>
+      <div class="metric-label">Total Produk Aktif</div>
+      <div class="metric-value">{{ total_produk }}</div>
+      <div class="metric-note">Terdaftar di katalog toko</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon icon-amber"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="metric-label">Stok Menipis (&le; {{ batas_stok }})</div>
+      <div class="metric-value">{{ jumlah_stok_menipis }}</div>
+      <div class="metric-note">Produk perlu segera restok</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h5>5 Produk Terlaris</h5>
+          <p>Dihitung dengan SUM(), GROUP BY, ORDER BY, dan LIMIT 5</p>
+        </div>
+        <a href="{{ url_for('laporan') }}">Detail <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      {% if produk_terlaris %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Produk</th>
+              <th class="text-end">Terjual</th>
+              <th class="text-end">Omzet</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in produk_terlaris %}
+            <tr>
+              <td><span class="code-tag">#{{ loop.index }}</span></td>
+              <td><span class="product-mini"><i class="bi bi-box"></i></span>{{ p['nama_produk'] }}</td>
+              <td class="text-end fw-semibold">{{ p['total_terjual'] }} unit</td>
+              <td class="text-end">{{ p['total_omzet'] | rupiah }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-graph-up"></i>
+        <strong>Belum ada data penjualan</strong>
+        <span>Produk terlaris akan tampil setelah ada transaksi selesai.</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h5>Tren Pendapatan 7 Hari Terakhir</h5>
+          <p>Ringkasan omzet harian dari transaksi selesai</p>
+        </div>
+        <a href="{{ url_for('riwayat_transaksi') }}">Riwayat <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      {% if pendapatan_harian %}
+        {% set maxval = pendapatan_harian | map(attribute='pendapatan') | max %}
+        {% for d in pendapatan_harian %}
+        <div class="bar-row">
+          <div>
+            <span>{{ d['tanggal_trx'] }} ({{ d['jumlah_transaksi'] }} trx)</span>
+            <strong>{{ d['pendapatan'] | rupiah }}</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: {{ (d['pendapatan'] / maxval * 100) if maxval else 0 }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-bar-chart"></i>
+        <strong>Belum ada pendapatan tercatat</strong>
+        <span>Grafik ringkasan akan muncul setelah transaksi selesai.</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if produk_menipis %}
+<div class="panel mt-3">
+  <div class="panel-head">
+    <div>
+      <h5>Peringatan Stok Menipis</h5>
+      <p>Daftar produk dengan stok &le; {{ batas_stok }} unit</p>
+    </div>
+    <a href="{{ url_for('mutasi_stok') }}">Catat Stok Masuk <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Produk</th>
+          <th>Kategori</th>
+          <th class="text-end">Sisa Stok</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in produk_menipis %}
+        <tr>
+          <td><span class="code-tag">{{ p['kode_produk'] }}</span></td>
+          <td class="fw-semibold">{{ p['nama_produk'] }}</td>
+          <td>{{ p['kategori'] }}</td>
+          <td class="text-end">
+            <span class="stock-badge {{ 'stock-empty' if p['stok'] == 0 else 'stock-low' }}">
+              {{ p['stok'] }} unit
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

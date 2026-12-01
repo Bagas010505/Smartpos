@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Transaksi | SmartPOS{% endblock %}
+{% block page_name %}Riwayat Transaksi{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">Aktivitas Penjualan</div>
+    <h1>Riwayat Transaksi</h1>
+    <p>Daftar transaksi lengkap beserta status dan akses struk digital.</p>
+  </div>
+  <a href="{{ url_for('kasir') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Transaksi Baru
+  </a>
+</div>
+
+<form method="get" class="filter-form">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Cari Kode Transaksi</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Contoh: TRX-2026...">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Status Transaksi</label>
+      <select name="status" class="form-select">
+        <option value="">Semua Status</option>
+        <option value="Selesai" {{ 'selected' if status_filter == 'Selesai' else '' }}>Selesai</option>
+        <option value="Dibatalkan" {{ 'selected' if status_filter == 'Dibatalkan' else '' }}>Dibatalkan</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Tampilkan</button>
+      <a href="{{ url_for('riwayat_transaksi') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="panel">
+  {% if transaksi_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Kode Transaksi</th>
+          <th>Tanggal</th>
+          <th class="text-center">Item</th>
+          <th class="text-end">Subtotal</th>
+          <th class="text-end">Diskon</th>
+          <th class="text-end">Total Bayar</th>
+          <th class="text-center">Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transaksi_list %}
+        <tr>
+          <td><span class="code-tag">{{ t['kode_transaksi'] }}</span></td>
+          <td>{{ t['tanggal'] }}</td>
+          <td class="text-center">{{ t['total_item'] }} pcs</td>
+          <td class="text-end">{{ t['subtotal'] | rupiah }}</td>
+          <td class="text-end text-danger">
+            {% if t['diskon'] > 0 %}
+              -{{ t['diskon'] | rupiah }} ({{ t['diskon_persen'] }}%)
+            {% else %}
+              Rp 0
+            {% endif %}
+          </td>
+          <td class="text-end fw-bold">{{ t['total_bayar'] | rupiah }}</td>
+          <td class="text-center">
+            <span class="status {{ 'status-done' if t['status'] == 'Selesai' else 'status-cancel' }}">
+              {{ t['status'] }}
+            </span>
+          </td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('detail_transaksi', transaksi_id=t['id']) }}">
+              Detail / Struk <i class="bi bi-arrow-right"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-receipt"></i>
+    <strong>Belum ada transaksi</strong>
+    <span>Transaksi yang selesai atau dibatalkan akan tampil pada daftar ini.</span>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

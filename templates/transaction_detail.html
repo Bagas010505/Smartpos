@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Detail Transaksi {{ trx['kode_transaksi'] }} | SmartPOS{% endblock %}
+{% block page_name %}Detail &amp; Struk Transaksi{% endblock %}
+
+{% block content %}
+<div class="page-heading no-print">
+  <div>
+    <div class="eyebrow">Bukti Penjualan</div>
+    <h1>{{ trx['kode_transaksi'] }}</h1>
+    <p>Tanggal: {{ trx['tanggal'] }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>Cetak Struk
+    </button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('riwayat_transaksi') }}">
+      <i class="bi bi-arrow-left me-1"></i>Kembali
+    </a>
+  </div>
+</div>
+
+<div class="panel receipt">
+  <div class="text-center border-bottom pb-3 mb-3">
+    <div class="receipt-logo">{{ toko.nama_toko }}</div>
+    <div class="small text-muted">{{ toko.alamat }}</div>
+    {% if toko.telepon %}
+      <div class="small text-muted">Telp: {{ toko.telepon }}</div>
+    {% endif %}
+  </div>
+
+  <div class="row g-2 small mb-3">
+    <div class="col-6">
+      <div class="text-muted">Kode Transaksi</div>
+      <strong>{{ trx['kode_transaksi'] }}</strong>
+    </div>
+    <div class="col-6 text-end">
+      <div class="text-muted">Status</div>
+      <span class="status {{ 'status-done' if trx['status'] == 'Selesai' else 'status-cancel' }}">
+        {{ trx['status'] }}
+      </span>
+    </div>
+    <div class="col-6">
+      <div class="text-muted">Waktu Transaksi</div>
+      <strong>{{ trx['tanggal'] }}</strong>
+    </div>
+    {% if trx['catatan'] %}
+    <div class="col-6 text-end">
+      <div class="text-muted">Catatan</div>
+      <strong>{{ trx['catatan'] }}</strong>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Produk (Snapshot)</th>
+          <th class="text-end">Harga</th>
+          <th class="text-center">Qty</th>
+          <th class="text-end">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in details %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ d['nama_produk_snapshot'] }}</div>
+            <small class="text-muted">{{ d['kode_produk'] }}</small>
+          </td>
+          <td class="text-end">{{ d['harga_satuan_snapshot'] | rupiah }}</td>
+          <td class="text-center">{{ d['qty'] }}</td>
+          <td class="text-end fw-semibold">{{ d['subtotal_item'] | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="receipt-totals">
+    <div><span>Subtotal</span><strong>{{ trx['subtotal'] | rupiah }}</strong></div>
+    <div><span>Diskon ({{ trx['diskon_persen'] }}%)</span><strong>- {{ trx['diskon'] | rupiah }}</strong></div>
+    <div class="grand"><span>Total Bayar</span><strong>{{ trx['total_bayar'] | rupiah }}</strong></div>
+    <div><span>Uang Diterima</span><strong>{{ trx['uang_diterima'] | rupiah }}</strong></div>
+    <div><span>Kembalian</span><strong>{{ trx['kembalian'] | rupiah }}</strong></div>
+  </div>
+
+  {% if toko.catatan_struk %}
+  <div class="text-center small text-muted border-top mt-4 pt-3">
+    {{ toko.catatan_struk }}
+  </div>
+  {% endif %}
+
+  {% if trx['status'] == 'Selesai' %}
+  <form class="mt-4 pt-3 border-top no-print text-end" method="post"
+        action="{{ url_for('batalkan_transaksi', transaksi_id=trx['id']) }}"
+        onsubmit="return confirm('Batalkan transaksi {{ trx['kode_transaksi'] }}? Stok produk akan dikembalikan secara otomatis.');">
+    <button type="submit" class="btn btn-outline-danger">
+      <i class="bi bi-x-circle me-1"></i>Batalkan Transaksi &amp; Kembalikan Stok
+    </button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

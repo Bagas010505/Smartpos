@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Riwayat Transaksi</h4>
+{% if transaksi_list %}
+  {% for t in transaksi_list %}
+  <div class="card p-3 mb-3">
+    <div class="d-flex justify-content-between flex-wrap border-bottom pb-2 mb-2">
+      <div>
+        <strong>{{ t['kode_transaksi'] }}</strong>
+        <span class="text-muted ms-2">{{ t['tanggal'] }}</span>
+      </div>
+      <div>
+        Subtotal: {{ t['subtotal'] | rupiah }} |
+        Diskon: {{ t['diskon'] | rupiah }} |
+        <strong class="text-success">Total: {{ t['total_bayar'] | rupiah }}</strong>
+      </div>
+    </div>
+    <ul class="mb-2">
+      {% for item in t['items'] %}
+        <li>{{ item['nama'] }} — {{ item['qty'] }} x {{ item['harga'] | rupiah }} = {{ item['subtotal'] | rupiah }}</li>
+      {% endfor %}
+    </ul>
+    <small class="text-muted">Bayar: {{ t['uang_diterima'] | rupiah }} | Kembalian: {{ t['kembalian'] | rupiah }}</small>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card p-4 text-center text-muted">Belum ada transaksi yang tercatat.</div>
+{% endif %}
+{% endblock %}

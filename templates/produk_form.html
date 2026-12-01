@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">{{ mode }} Produk</h4>
+  <a href="{{ url_for('daftar_produk') }}" class="btn btn-outline-secondary">Kembali</a>
+</div>
+
+<div class="card p-4">
+  <form method="post">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Kode Produk</label>
+        <input type="text" name="kode_produk" value="{{ produk['kode_produk'] if produk else '' }}" class="form-control" placeholder="Contoh: PRD-009" required>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Nama Produk</label>
+        <input type="text" name="nama_produk" value="{{ produk['nama_produk'] if produk else '' }}" class="form-control" placeholder="Nama produk" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Kategori</label>
+        <input type="text" name="kategori" value="{{ produk['kategori'] if produk else '' }}" class="form-control" placeholder="Contoh: Minuman, Makanan, Snack" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Harga (Rp)</label>
+        <input type="number" name="harga" value="{{ produk['harga'] if produk else '' }}" min="0" step="1" class="form-control" placeholder="Contoh: 15000" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Stok</label>
+        <input type="number" name="stok" value="{{ produk['stok'] if produk else 0 }}" min="0" step="1" class="form-control" required>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Simpan Produk</button>
+      <a href="{{ url_for('daftar_produk') }}" class="btn btn-light border">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

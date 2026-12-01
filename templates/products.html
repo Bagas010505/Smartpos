@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Manajemen Produk</h4>
+  <a href="{{ url_for('tambah_produk') }}" class="btn btn-primary">+ Tambah Produk</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari kode, nama, atau kategori...">
+    </div>
+    <div class="col-md-3">
+      <input type="number" name="min_harga" value="{{ min_harga }}" min="0" class="form-control" placeholder="Harga minimum (Rp)">
+    </div>
+    <div class="col-md-3">
+      <input type="number" name="max_harga" value="{{ max_harga }}" min="0" class="form-control" placeholder="Harga maksimum (Rp)">
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-dark w-100">Filter</button>
+      <a href="{{ url_for('daftar_produk') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card p-3">
+  {% if produk_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Produk</th>
+          <th>Kategori</th>
+          <th>Harga</th>
+          <th>Stok</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in produk_list %}
+        <tr>
+          <td><span class="badge bg-secondary">{{ p['kode_produk'] }}</span></td>
+          <td>{{ p['nama_produk'] }}</td>
+          <td>{{ p['kategori'] }}</td>
+          <td>{{ p['harga'] | rupiah }}</td>
+          <td>{{ p['stok'] }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('edit_produk', produk_id=p['id']) }}" class="btn btn-sm btn-warning">Edit</a>
+            <form method="post" action="{{ url_for('hapus_produk', produk_id=p['id']) }}" class="d-inline" onsubmit="return confirm('Hapus produk {{ p['nama_produk'] }}?');">
+              <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">Tidak ada data produk yang ditampilkan.</div>
+  {% endif %}
+</div>
+{% endblock %}

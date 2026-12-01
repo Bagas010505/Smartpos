@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <small class="text-muted">Total Produk Terdaftar</small>
+      <h3 class="mt-1 mb-0">{{ total_produk }} Item</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <small class="text-muted">Total Transaksi Berhasil</small>
+      <h3 class="mt-1 mb-0">{{ ringkasan['total_transaksi'] }} Transaksi</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <small class="text-muted">Total Pendapatan Bersih</small>
+      <h3 class="mt-1 mb-0 text-success">{{ ringkasan['total_pendapatan'] | rupiah }}</h3>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4">
+  <h5 class="mb-3">5 Produk Terlaris</h5>
+  {% if produk_terlaris %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Peringkat</th>
+          <th>Nama Produk</th>
+          <th>Total Terjual</th>
+          <th>Total Omzet</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in produk_terlaris %}
+        <tr>
+          <td>#{{ loop.index }}</td>
+          <td>{{ p['nama_produk'] }}</td>
+          <td>{{ p['total_terjual'] }} pcs</td>
+          <td>{{ p['total_omzet'] | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="text-center py-3 text-muted">Belum ada data penjualan yang tercatat.</div>
+  {% endif %}
+</div>
+{% endblock %}

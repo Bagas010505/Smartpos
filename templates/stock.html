@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Mutasi Stok | SmartPOS{% endblock %}
+{% block page_name %}Mutasi Stok{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">Inventaris Barang</div>
+    <h1>Laporan Stok Masuk &amp; Keluar</h1>
+    <p>Catat penerimaan barang dari supplier dan pantau seluruh pergerakan stok.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon icon-emerald"><i class="bi bi-arrow-down-left-circle"></i></div>
+      <div class="metric-label">Total Akumulasi Stok Masuk</div>
+      <div class="metric-value">{{ ringkasan_stok['total_masuk'] }} unit</div>
+      <div class="metric-note">Dari stok awal, supplier, dan pembatalan transaksi</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon icon-amber"><i class="bi bi-arrow-up-right-circle"></i></div>
+      <div class="metric-label">Total Akumulasi Stok Keluar</div>
+      <div class="metric-value">{{ ringkasan_stok['total_keluar'] }} unit</div>
+      <div class="metric-note">Dari transaksi penjualan dan penyesuaian stok</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="panel">
+      <h5>Catat Stok Masuk</h5>
+      <p class="small text-muted mb-3">Gunakan formulir ini saat barang datang dari supplier.</p>
+      <form method="post" action="{{ url_for('stok_masuk') }}">
+        <div class="mb-3">
+          <label class="form-label">Pilih Produk *</label>
+          <select class="form-select" name="produk_id" required>
+            <option value="">-- Pilih Produk --</option>
+            {% for p in produk_list %}
+            <option value="{{ p['id'] }}">{{ p['kode_produk'] }} — {{ p['nama_produk'] }} (Stok: {{ p['stok'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Jumlah Masuk *</label>
+          <input class="form-control" type="number" name="jumlah" min="1" step="1" required placeholder="Contoh: 20">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Keterangan</label>
+          <input class="form-control" type="text" name="keterangan" placeholder="Contoh: Restok dari supplier mingguan">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-plus-circle me-1"></i>Simpan Stok Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h5>Riwayat Mutasi Stok</h5>
+          <p>Menampilkan maksimal 200 catatan mutasi terbaru</p>
+        </div>
+      </div>
+
+      <form method="get" class="filter-form">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label">Cari Produk / Keterangan</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nama produk atau keterangan...">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Jenis Mutasi</label>
+            <select name="jenis" class="form-select">
+              <option value="">Semua Jenis</option>
+              <option value="Masuk" {{ 'selected' if jenis_filter == 'Masuk' else '' }}>Masuk</option>
+              <option value="Keluar" {{ 'selected' if jenis_filter == 'Keluar' else '' }}>Keluar</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <a href="{{ url_for('mutasi_stok') }}" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </div>
+      </form>
+
+      {% if movements %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Produk</th>
+              <th class="text-center">Jenis</th>
+              <th class="text-end">Jumlah</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in movements %}
+            <tr>
+              <td class="text-nowrap">{{ m['tanggal'] }}</td>
+              <td>
+                <div class="fw-semibold">{{ m['nama_produk'] }}</div>
+                <small class="text-muted"><span class="code-tag">{{ m['kode_produk'] }}</span></small>
+              </td>
+              <td class="text-center">
+                <span class="status {{ 'status-done' if m['jenis'] == 'Masuk' else 'status-cancel' }}">
+                  {{ m['jenis'] }}
+                </span>
+              </td>
+              <td class="text-end fw-semibold">
+                {{ '+' if m['jenis'] == 'Masuk' else '-' }}{{ m['jumlah'] }}
+              </td>
+              <td>{{ m['keterangan'] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-arrow-left-right"></i>
+        <strong>Belum ada catatan mutasi stok</strong>
+        <span>Pergerakan stok dari transaksi dan restok akan tampil di sini.</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

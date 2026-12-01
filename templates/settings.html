@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Profil Toko &amp; Pengaturan | SmartPOS{% endblock %}
+{% block page_name %}Profil Toko &amp; Pengaturan{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">Pengaturan Sistem</div>
+    <h1>Profil Toko &amp; Pemeliharaan</h1>
+    <p>Sesuaikan identitas toko untuk struk transaksi serta kelola backup database SQLite.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h5 class="mb-3">Informasi Toko</h5>
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label">Nama Toko *</label>
+          <input type="text" name="nama_toko" class="form-control" required value="{{ settings.get('nama_toko', '') }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Alamat Toko</label>
+          <textarea name="alamat" rows="2" class="form-control">{{ settings.get('alamat', '') }}</textarea>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nomor Telepon</label>
+            <input type="text" name="telepon" class="form-control" value="{{ settings.get('telepon', '') }}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Batas Stok Menipis (Unit)</label>
+            <input type="number" name="batas_stok_menipis" min="0" class="form-control" value="{{ settings.get('batas_stok_menipis', '5') }}" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Catatan Footer Struk</label>
+          <input type="text" name="catatan_struk" class="form-control" value="{{ settings.get('catatan_struk', '') }}">
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save me-1"></i>Simpan Pengaturan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel mb-3">
+      <h5>Backup Database SQLite</h5>
+      <p class="small text-muted">
+        Menyalin database aktif menggunakan <code>sqlite3.Connection.backup()</code> agar salinan tetap konsisten dan aman dari korupsi data.
+      </p>
+      <a class="btn btn-outline-primary" href="{{ url_for('backup_database') }}">
+        <i class="bi bi-database-down me-1"></i>Unduh Backup (.db)
+      </a>
+    </div>
+
+    <div class="panel">
+      <h5>Export Laporan Excel</h5>
+      <p class="small text-muted">
+        Mengunduh file <code>.xlsx</code> berisi 3 worksheet: Riwayat Transaksi, Rekap Penjualan Produk, dan Detail Item Transaksi.
+      </p>
+      <a class="btn btn-outline-success" href="{{ url_for('export_excel') }}">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Unduh Laporan (.xlsx)
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

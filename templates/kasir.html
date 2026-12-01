@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4">
+  <h4 class="mb-3">Transaksi Kasir</h4>
+  {% if produk_list %}
+  <form method="post">
+    <div id="daftar-baris">
+      <div class="row g-2 mb-2 baris-item">
+        <div class="col-md-7">
+          <label class="form-label">Pilih Produk</label>
+          <select name="produk_id[]" class="form-select" required>
+            {% for p in produk_list %}
+              <option value="{{ p['id'] }}">{{ p['kode_produk'] }} — {{ p['nama_produk'] }} ({{ p['harga'] | rupiah }} | Stok: {{ p['stok'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Jumlah (Qty)</label>
+          <input type="number" name="qty[]" min="1" value="1" class="form-control" required>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="button" class="btn btn-outline-danger w-100" onclick="hapusBaris(this)">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-sm btn-outline-primary mb-4" onclick="tambahBaris()">+ Tambah Baris Produk</button>
+
+    <div class="row g-3 border-top pt-3">
+      <div class="col-md-6">
+        <label class="form-label">Diskon Transaksi (Rp)</label>
+        <input type="number" name="diskon" min="0" value="0" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Uang Diterima (Rp)</label>
+        <input type="number" name="uang_diterima" min="0" class="form-control" required placeholder="Masukkan nominal pembayaran">
+      </div>
+    </div>
+
+    <div class="mt-4 text-end">
+      <button type="submit" class="btn btn-success btn-lg">Proses Pembayaran</button>
+    </div>
+  </form>
+  {% else %}
+    <div class="text-center py-3 text-muted">Tidak ada produk dengan stok tersedia saat ini.</div>
+  {% endif %}
+</div>
+
+<script>
+function tambahBaris() {
+  const container = document.getElementById("daftar-baris");
+  const barisPertama = container.querySelector(".baris-item");
+  const klon = barisPertama.cloneNode(true);
+  klon.querySelector('input[name="qty[]"]').value = 1;
+  container.appendChild(klon);
+}
+
+function hapusBaris(btn) {
+  const semuaBaris = document.querySelectorAll(".baris-item");
+  if (semuaBaris.length > 1) {
+    btn.closest(".baris-item").remove();
+  }
+}
+</script>
+{% endblock %}
